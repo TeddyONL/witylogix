@@ -66,6 +66,89 @@ export const updateOrderStatusSchema = z.object({
   notes: z.string().optional(),
 });
 
+const ihubbizDeliveryLineItemSchema = z.object({
+  productId: z.string().max(128).optional(),
+  variantId: z.string().max(128).optional(),
+  sku: z.string().max(128).optional(),
+  name: z.string().trim().min(1).max(255),
+  quantity: z.number().int().positive(),
+  unitPrice: z.number().int().nonnegative(),
+  weight: z.number().nonnegative().optional(),
+}).strict();
+
+export const ihubbizDeliveryOrderSchema = z.object({
+  externalOrderId: z.string().trim().min(1).max(128),
+  externalOrderNumber: z.string().trim().max(128).optional(),
+  currency: z.literal("KES").default("KES"),
+  paymentMode: z.enum(["PREPAID", "COD"]),
+  paymentStatus: z.enum(["PAID", "COD"]),
+  paymentReference: z.string().trim().max(160).optional(),
+  codAmount: z.number().int().nonnegative().optional(),
+  totalPrice: z.number().int().nonnegative(),
+  deliveryFee: z.number().int().nonnegative().default(0),
+  pickupLocationId: z.string().uuid().optional(),
+  customer: z.object({
+    name: z.string().trim().min(1).max(120),
+    email: z.string().email().optional(),
+    phone: z.string().trim().min(5).max(25),
+  }).strict(),
+  delivery: z.object({
+    addressLine1: z.string().trim().min(1).max(300),
+    addressLine2: z.string().trim().max(300).optional(),
+    city: z.string().trim().min(1).max(100),
+    province: z.string().trim().max(100).optional(),
+    postalCode: z.string().trim().max(32).optional(),
+    country: z.string().trim().length(2).default("KE"),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+    deliveryDate: z.string().datetime().optional(),
+  }).strict(),
+  items: z.array(ihubbizDeliveryLineItemSchema).min(1).max(100),
+  notes: z.string().trim().max(1000).optional(),
+}).strict().superRefine((value, ctx) => {
+  if ((value.delivery.latitude === undefined) !== (value.delivery.longitude === undefined)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["delivery"],
+      message: "Latitude and longitude must be supplied together",
+    });
+  }
+
+  if (value.paymentMode === "PREPAID") {
+    if (value.paymentStatus !== "PAID") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["paymentStatus"],
+        message: "Prepaid orders must be paid before delivery intake",
+      });
+    }
+    if (value.codAmount !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["codAmount"],
+        message: "Prepaid orders cannot include a COD amount",
+      });
+    }
+  } else {
+    if (value.paymentStatus !== "COD") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["paymentStatus"],
+        message: "COD orders must use COD payment status",
+      });
+    }
+    if (value.codAmount !== value.totalPrice + value.deliveryFee) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["codAmount"],
+        message: "COD amount must equal the order total plus delivery fee",
+      });
+    }
+  }
+});
+
+export type IhubbizDeliveryOrder = z.infer<typeof ihubbizDeliveryOrderSchema>;
+
 // - Drivers -
 
 export const createDriverSchema = z.object({

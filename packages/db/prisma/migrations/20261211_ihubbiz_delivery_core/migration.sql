@@ -1,0 +1,6 @@
+ALTER TABLE "orders"
+  ADD COLUMN IF NOT EXISTS "currency" VARCHAR(3) NOT NULL DEFAULT 'USD',
+  ADD COLUMN IF NOT EXISTS "external_order_fingerprint" TEXT;
+
+ALTER TABLE "shipments"
+  ADD COLUMN IF NOT EXISTS "currency" VARCHAR(3) NOT NULL DEFAULT 'USD';

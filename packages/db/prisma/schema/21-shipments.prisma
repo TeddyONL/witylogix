@@ -47,6 +47,7 @@ model Shipment {
   lineItems  Json     @default("[]") @map("line_items")
 
   // Financial
+  currency        String   @default("USD") @db.VarChar(3)
   shippingCost    Decimal? @map("shipping_cost") @db.Decimal(12, 2)
   codAmount       Decimal? @map("cod_amount") @db.Decimal(12, 2)
   insuranceAmount Decimal? @map("insurance_amount") @db.Decimal(12, 2)

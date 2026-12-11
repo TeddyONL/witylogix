@@ -20,6 +20,7 @@ import {
   // Orders
   createOrderSchema,
   updateOrderStatusSchema,
+  ihubbizDeliveryOrderSchema,
   // Drivers
   createDriverSchema,
   updateDriverLocationSchema,
@@ -209,6 +210,45 @@ describe('createOrderSchema', () => {
   it('applies default lineItems = []', () => {
     const result = createOrderSchema.parse({ shopifyOrderId: 'order-999' });
     expect(result.lineItems).toEqual([]);
+  });
+});
+
+describe('ihubbizDeliveryOrderSchema', () => {
+  const validOrder = {
+    externalOrderId: 'checkout-123',
+    paymentMode: 'PREPAID',
+    paymentStatus: 'PAID',
+    totalPrice: 1250,
+    deliveryFee: 200,
+    customer: { name: 'Customer', phone: '+254700000000' },
+    delivery: {
+      addressLine1: '12 Market Road',
+      city: 'Nairobi',
+    },
+    items: [{ name: 'Coffee', quantity: 1, unitPrice: 1250 }],
+  };
+
+  it('applies KES and Kenya defaults to a valid prepaid order', () => {
+    const result = ihubbizDeliveryOrderSchema.parse(validOrder);
+
+    expect(result.currency).toBe('KES');
+    expect(result.delivery.country).toBe('KE');
+  });
+
+  it('requires delivery coordinates as a pair', () => {
+    expect(() => ihubbizDeliveryOrderSchema.parse({
+      ...validOrder,
+      delivery: { ...validOrder.delivery, latitude: -1.2864 },
+    })).toThrow();
+  });
+
+  it('requires COD amount to equal item total plus delivery fee', () => {
+    expect(() => ihubbizDeliveryOrderSchema.parse({
+      ...validOrder,
+      paymentMode: 'COD',
+      paymentStatus: 'COD',
+      codAmount: 1250,
+    })).toThrow();
   });
 });
 

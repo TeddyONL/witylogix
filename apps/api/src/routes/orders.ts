@@ -83,7 +83,7 @@ function transformOrder(order: any) {
     country: order.country ?? '',
     totalAmount: order.totalPrice ? parseFloat(order.totalPrice.toString()) : 0,
     totalWeight: order.totalWeight ? parseFloat(order.totalWeight.toString()) : null,
-    currency: 'USD',
+    currency: order.currency ?? 'USD',
     items: Array.isArray(order.lineItems) ? order.lineItems : [],
     itemCount: order.itemCount ?? 0,
     tags: order.tags ?? [],

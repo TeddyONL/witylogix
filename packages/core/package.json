@@ -12,6 +12,7 @@
     "./drivers": "./src/drivers/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./orders": "./src/orders/index.ts",
+    "./marketplace-delivery": "./src/marketplace-delivery/index.ts",
     "./routes": "./src/routes/index.ts",
     "./shops": "./src/shops/index.ts",
     "./tracking": "./src/tracking/index.ts",

@@ -9,6 +9,8 @@ model Order {
   externalOrderId     String      @map("external_order_id")
   externalOrderNumber String?     @map("external_order_number")
   source              String      @default("SHOPIFY") @map("source")
+  currency                String      @default("USD") @db.VarChar(3)
+  externalOrderFingerprint String?     @map("external_order_fingerprint")
   status              OrderStatus @default(PENDING)
 
   // Customer info (snapshot at creation)
